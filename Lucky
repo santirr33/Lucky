@@ -1,0 +1,143 @@
+local UserInputService = game:GetService("UserInputService")
+local Player = game.Players.LocalPlayer
+
+-- Crear el ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DeltaCustomMenu"
+ScreenGui.Parent = Player:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+-- Función para hacer que los elementos sean movibles
+local function makeDraggable(object)
+    local dragging, dragInput, dragStart, startPos
+    object.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = object.Position
+        end
+    end)
+    object.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            object.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    object.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+-- 1. Botón Abrir/Cerrar (Movible)
+local OpenBtn = Instance.new("TextButton")
+OpenBtn.Size = UDim2.new(0, 60, 0, 60)
+OpenBtn.Position = UDim2.new(0, 10, 0.5, 0)
+OpenBtn.BackgroundColor3 = Color3.new(0, 0, 0)
+OpenBtn.BackgroundTransparency = 0.4
+OpenBtn.Text = "MENU"
+OpenBtn.TextColor3 = Color3.new(1, 1, 1)
+OpenBtn.Font = Enum.Font.SourceSansBold
+OpenBtn.TextSize = 14
+OpenBtn.Parent = ScreenGui
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(1, 0)
+BtnCorner.Parent = OpenBtn
+
+-- 2. Mini Panel (Movible)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 200, 0, 240)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -120)
+MainFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+MainFrame.BackgroundTransparency = 0.3
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+local PanelCorner = Instance.new("UICorner")
+PanelCorner.CornerRadius = UDim.new(0, 15)
+PanelCorner.Parent = MainFrame
+
+local Layout = Instance.new("UIListLayout")
+Layout.Parent = MainFrame
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+Layout.Padding = UDim.new(0, 8)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "DELTA TOOLS"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+Title.Parent = MainFrame
+
+-- Variables de Estado
+local savedPosition = nil
+local currentSpeed = 16
+
+-- Función para Crear Botones Estilizados
+local function createButton(name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 170, 0, 40)
+    btn.BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)
+    btn.BackgroundTransparency = 0.2
+    btn.Text = name
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.SourceSansSemibold
+    btn.TextSize = 16
+    btn.Parent = MainFrame
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = btn
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- --- BOTONES DE FUNCIONES ---
+
+-- Botón Guardar Lugar
+createButton("Guardar Lugar", function()
+    local char = Player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        savedPosition = char.HumanoidRootPart.CFrame
+        print("Posición guardada!")
+    end
+end)
+
+-- Botón Teletransportarse
+createButton("Teletransportarse", function()
+    local char = Player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") and savedPosition then
+        char.HumanoidRootPart.CFrame = savedPosition
+    end
+end)
+
+-- Botón de Velocidad (Ciclo 100 -> 200 -> 300 -> 400 -> 16)
+local SpeedBtn = createButton("Velocidad: Normal", function() end)
+SpeedBtn.MouseButton1Click:Connect(function()
+    local hum = Player.Character and Player.Character:FindFirstChild("Humanoid")
+    if hum then
+        if currentSpeed < 100 then currentSpeed = 100
+        elseif currentSpeed == 100 then currentSpeed = 200
+        elseif currentSpeed == 200 then currentSpeed = 300
+        elseif currentSpeed == 300 then currentSpeed = 400
+        else currentSpeed = 16 end
+        
+        hum.WalkSpeed = currentSpeed
+        SpeedBtn.Text = "Velocidad: " .. tostring(currentSpeed)
+    end
+end)
+
+-- Inicializar Movilidad
+makeDraggable(OpenBtn)
+makeDraggable(MainFrame)
+
+-- Abrir/Cerrar
+OpenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
