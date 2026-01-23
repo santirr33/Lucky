@@ -1,0 +1,156 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- SISTEMA DE ACCESO PRIVADO
+local Window = Rayfield:CreateWindow({
+   Name = "REALFIED PRIVATE 💎 | Escape Waves",
+   LoadingTitle = "Verificando Acceso Privado...",
+   LoadingSubtitle = "by Realfied",
+   ConfigurationSaving = { Enabled = false },
+   KeySystem = true,
+   KeySettings = {
+      Title = "Acceso Restringido",
+      Subtitle = "Solo Usuarios Autorizados",
+      Note = "Introduce la Key Privada (OB23)",
+      FileName = "RealfiedPrivate",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"OB23"} 
+   }
+})
+
+-- VARIABLES
+local SavedPos = nil
+local SelectedLucky = ""
+local Flying = false
+
+-- [BLOQUEADOR PRIVADO DE UI VIP]
+-- Este código monitorea la creación de nuevas interfaces y las borra al instante
+game.Players.LocalPlayer.PlayerGui.ChildAdded:Connect(function(child)
+    task.wait(0.1)
+    if child:IsA("ScreenGui") or child:IsA("Frame") then
+        if child.Name:lower():find("vip") or child.Name:lower():find("shop") or child.Name:lower():find("buy") then
+            child:Destroy()
+        end
+    end
+end)
+
+-- PESTAÑA PRINCIPAL
+local MainTab = Window:CreateTab("Principal", 4483362458)
+local Section = MainTab:CreateSection("Lucky Blocks & Suerte")
+
+MainTab:CreateDropdown({
+   Name = "Selector de Lucky Blocks",
+   Options = {"Lucky Block", "Super Lucky", "Diamond Lucky", "Rainbow Lucky", "Galaxy Lucky"},
+   CurrentOption = {""},
+   Callback = function(Option)
+      SelectedLucky = Option[1]
+      for _, v in pairs(game.Workspace:GetDescendants()) do
+          if v:IsA("SelectionBox") and v.Name == "RealfiedESP" then v:Destroy() end
+          if v.Name:find(SelectedLucky) or (v:IsA("Model") and v.Name:find("Lucky")) then
+              local target = v:IsA("Model") and (v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart")) or v
+              if target then
+                  local highlight = Instance.new("SelectionBox")
+                  highlight.Name = "RealfiedESP"
+                  highlight.Adornee = target
+                  highlight.Color3 = Color3.fromRGB(255, 0, 0)
+                  highlight.LineThickness = 0.15
+                  highlight.Parent = target
+              end
+          end
+      end
+   end,
+})
+
+MainTab:CreateButton({
+   Name = "🍀 Activar Suerte Suprema",
+   Callback = function()
+       pcall(function()
+           local p = game.Players.LocalPlayer
+           if p:FindFirstChild("luck") then p.luck.Value = 999999 end
+       end)
+       Rayfield:Notify({Title = "Privado", Content = "Suerte Realfied Activada.", Duration = 2})
+   end,
+})
+
+-- PESTAÑA MUNDO
+local WorldTab = Window:CreateTab("Mundo", 4483362458)
+WorldTab:CreateSection("Zonas VIP y Guardado")
+
+WorldTab:CreateButton({
+   Name = "🔓 Bypass Colisión VIP",
+   Callback = function()
+       for _, v in pairs(game.Workspace:GetDescendants()) do
+           if v:IsA("BasePart") and (v.Name:find("VIP") or v.Name:find("Gate")) then
+               v.CanCollide = false
+               v.Transparency = 0.6
+           end
+       end
+   end,
+})
+
+WorldTab:CreateButton({
+   Name = "📍 Guardar Lugar",
+   Callback = function() SavedPos = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame end,
+})
+
+WorldTab:CreateButton({
+   Name = "🌀 Teleport a Guardado",
+   Callback = function() if SavedPos then game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = SavedPos end end,
+})
+
+-- PESTAÑA JUGADOR
+local PlayerTab = Window:CreateTab("Jugador", 4483362458)
+PlayerTab:CreateSection("Movimiento y Inmortalidad")
+
+PlayerTab:CreateButton({
+   Name = "🛡️ God Mode (Privado)",
+   Callback = function()
+       local hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+       hum.MaxHealth = math.huge
+       hum.Health = math.huge
+       hum.HealthChanged:Connect(function() hum.Health = hum.MaxHealth end)
+       Rayfield:Notify({Title = "God Mode", Content = "Inmortalidad activa.", Duration = 3})
+   end,
+})
+
+PlayerTab:CreateButton({
+   Name = "⚡ Velocidad 300",
+   Callback = function() game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 300 end,
+})
+
+PlayerTab:CreateButton({
+   Name = "🚶 Reset Velocidad",
+   Callback = function() game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 16 end,
+})
+
+PlayerTab:CreateToggle({
+   Name = "✈️ Fly Mode (Manual)",
+   CurrentValue = false,
+   Flag = "FlyToggle",
+   Callback = function(Value)
+       Flying = Value
+       local lp = game.Players.LocalPlayer
+       local char = lp.Character
+       local hrp = char:FindFirstChild("HumanoidRootPart")
+       
+       if Flying then
+           local bv = Instance.new("BodyVelocity", hrp)
+           bv.Name = "RealfiedFly"
+           bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+           
+           task.spawn(function()
+               while Flying do
+                   local moveDir = char.Humanoid.MoveDirection
+                   if moveDir.Magnitude > 0 then
+                       bv.Velocity = moveDir * 100
+                   else
+                       bv.Velocity = Vector3.new(0, 0, 0)
+                   end
+                   task.wait()
+               end
+               bv:Destroy()
+           end)
+       end
+   end,
+})
+  
